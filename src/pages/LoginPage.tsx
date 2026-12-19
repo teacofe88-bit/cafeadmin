@@ -5,10 +5,8 @@ interface LoginPageProps {
   onLoginSuccess: (session: AuthSession) => void
 }
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-
 export function LoginPage({ onLoginSuccess }: LoginPageProps) {
-  const [email, setEmail] = useState('')
+  const [phone, setPhone] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [rememberMe, setRememberMe] = useState(true)
@@ -16,12 +14,12 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   const validate = (): string | null => {
-    const trimmedEmail = email.trim()
-    if (!trimmedEmail) {
-      return 'Please enter your admin email address.'
+    const trimmedPhone = phone.trim()
+    if (!trimmedPhone) {
+      return 'Please enter your admin phone number.'
     }
-    if (!EMAIL_REGEX.test(trimmedEmail)) {
-      return 'Please enter a valid email address.'
+    if (trimmedPhone.length < 6) {
+      return 'Please enter a valid phone number.'
     }
     if (!password) {
       return 'Please enter your password.'
@@ -41,7 +39,7 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
 
     setIsSubmitting(true)
     try {
-      const session = await loginAdmin({ email, password })
+      const session = await loginAdmin({ phone, password })
       saveAuthSession(session, rememberMe)
       onLoginSuccess(session)
     } catch (error) {
@@ -78,7 +76,7 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
           <span className="brand-kicker">Cafe Management Portal</span>
           <h1 id="login-heading">Admin Sign In</h1>
           <p className="auth-subtitle">
-            Sign in to manage menu items, orders, and daily operations.
+            Sign in with your phone number to manage approvals and operations.
           </p>
         </div>
 
@@ -102,15 +100,15 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
           )}
 
           <div className="field-group">
-            <label htmlFor="admin-email">Email address</label>
+            <label htmlFor="admin-phone">Phone number</label>
             <input
-              id="admin-email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              placeholder="admin@cafe.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              id="admin-phone"
+              name="phone"
+              type="tel"
+              autoComplete="tel"
+              placeholder="9876543210"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
               disabled={isSubmitting}
               required
             />
